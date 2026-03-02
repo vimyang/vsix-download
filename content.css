@@ -1,0 +1,26 @@
+.vsix-download-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  margin-left: 8px;
+  background-color: #0e639c;
+  color: #ffffff !important;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  text-decoration: none !important;
+  white-space: nowrap;
+  vertical-align: middle;
+  transition: background-color 0.15s;
+}
+
+.vsix-download-btn:hover {
+  background-color: #1177bb;
+  text-decoration: none !important;
+}
+
+.vsix-download-btn:active {
+  background-color: #0d5689;
+}
