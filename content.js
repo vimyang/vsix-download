@@ -70,31 +70,77 @@
     if (existing) existing.remove();
   }
 
+  function findInstallButton() {
+    // 多种选择器查找 Install 按钮或其容器
+    const selectors = [
+      '.install-button-container',
+      '.ux-button.install',
+      'button.install',
+      '[class*="install" i][class*="button" i]',
+    ];
+    for (const sel of selectors) {
+      const el = document.querySelector(sel);
+      if (el) return el;
+    }
+    return null;
+  }
+
   function injectButton() {
     // 防重复
     if (document.getElementById(BUTTON_ID)) return;
 
     const info = parseItemName();
-    if (!info) return;
+    if (!info) {
+      console.log('[VSIX Downloader] 无法从 URL 解析插件信息');
+      return;
+    }
 
     const version = getVersion();
-    if (!version) return;
+    if (!version) {
+      console.log('[VSIX Downloader] 未找到版本号');
+      return;
+    }
 
     const downloadUrl = buildDownloadUrl(info.publisher, info.extension, version);
 
-    // 找到 Install 按钮，将 Download 按钮插入到其右侧
-    const installBtn = document.querySelector('.install-button-container');
-    if (!installBtn) return;
+    // 查找 Install 按钮，将 Download 插入到其右侧
+    const installBtn = findInstallButton();
+    if (!installBtn) {
+      console.log('[VSIX Downloader] 未找到 Install 按钮');
+      return;
+    }
 
-    const link = document.createElement('a');
+    // 克隆 Install 按钮结构以复用相同样式
+    const link = installBtn.cloneNode(true);
     link.id = BUTTON_ID;
-    link.href = downloadUrl;
-    link.className = 'vsix-download-btn';
-    link.textContent = 'Download';
-    link.title = `下载 ${info.publisher}.${info.extension} v${version}`;
+    // 清除原有点击事件
+    const clone = link.cloneNode(true);
+
+    // 设置下载链接
+    clone.setAttribute('href', downloadUrl);
+    clone.removeAttribute('data-bind');
+    clone.removeAttribute('onclick');
+    clone.style.marginLeft = '8px';
+    clone.style.textDecoration = 'none';
+
+    // 替换按钮文字为 Download，保留 DOM 结构以继承字体样式
+    function replaceText(node) {
+      for (const child of node.childNodes) {
+        if (child.nodeType === Node.TEXT_NODE && child.textContent.trim()) {
+          child.textContent = child.textContent.replace(/install/i, 'Download');
+        } else if (child.nodeType === Node.ELEMENT_NODE) {
+          replaceText(child);
+        }
+      }
+    }
+    replaceText(clone);
+
+    clone.id = BUTTON_ID;
+    clone.title = `下载 ${info.publisher}.${info.extension} v${version}`;
 
     // 插入到 Install 按钮之后
-    installBtn.insertAdjacentElement('afterend', link);
+    installBtn.insertAdjacentElement('afterend', clone);
+    console.log('[VSIX Downloader] 下载按钮已注入', downloadUrl);
   }
 
   // 使用 MutationObserver 等待页面内容加载完成
