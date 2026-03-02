@@ -36,6 +36,7 @@ Final URL: `https://marketplace.visualstudio.com/_apis/public/gallery/publishers
 3. **Build download URL** — Fill the template with the extracted values
 4. **Inject button** — Clone the Install button to inherit its exact style, replace text with "Download", set `href` to the download URL, and insert it next to the Install button
 5. **Handle SPA navigation** — Use `MutationObserver` to detect URL changes and re-inject the button when the user navigates to a different extension page
+6. **Auto-recovery** — Continuously monitor the DOM; if the button is removed by the page framework re-rendering, automatically re-inject it (debounced at 300ms to avoid excessive triggers)
 
 ## Project Structure
 

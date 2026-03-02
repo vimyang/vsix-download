@@ -143,32 +143,26 @@
     console.log('[VSIX Downloader] 下载按钮已注入', downloadUrl);
   }
 
-  // 使用 MutationObserver 等待页面内容加载完成
-  let retryCount = 0;
-  const MAX_RETRIES = 50; // 最多等待 ~10 秒
-
-  function tryInject() {
-    injectButton();
-
-    if (!document.getElementById(BUTTON_ID) && retryCount < MAX_RETRIES) {
-      retryCount++;
-      setTimeout(tryInject, 200);
-    }
-  }
-
-  // 监听 URL 变化（SPA 导航）
+  // 监听 DOM 变化：URL 切换时重新注入，按钮被框架移除时也重新注入
   let lastUrl = location.href;
-  const urlObserver = new MutationObserver(() => {
-    if (location.href !== lastUrl) {
+  let debounceTimer = null;
+
+  const observer = new MutationObserver(() => {
+    const urlChanged = location.href !== lastUrl;
+    if (urlChanged) {
       lastUrl = location.href;
       removeExistingButton();
-      retryCount = 0;
-      tryInject();
+    }
+
+    // 按钮不存在时重新注入（防抖，避免频繁触发）
+    if (!document.getElementById(BUTTON_ID)) {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(injectButton, 300);
     }
   });
 
-  urlObserver.observe(document.body, { childList: true, subtree: true });
+  observer.observe(document.body, { childList: true, subtree: true });
 
   // 初始注入
-  tryInject();
+  injectButton();
 })();
